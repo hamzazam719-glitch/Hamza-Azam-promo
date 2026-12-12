@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamza Azam | AI & Machine Learning Developer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --cyan-glow: #00f0ff;
+      --indigo-glow: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #03050a;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Stage Container supporting 16:9 Landscape & 9:16 Vertical */
+    #stage-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #0d1528 0%, #03050a 100%);
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #video-stage {
+      position: relative;
+      background-color: var(--bg-dark);
+      overflow: hidden;
+      box-shadow: 0 25px 80px rgba(0, 240, 255, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Landscape 16:9 Mode */
+    #video-stage.ratio-16-9 {
+      width: min(100vw, 177.78vh);
+      height: min(100vh, 56.25vw);
+    }
+
+    /* Vertical 9:16 Mode */
+    #video-stage.ratio-9-16 {
+      width: min(100vw, 56.25vh);
+      height: min(100vh, 177.78vw);
+      border-radius: 16px;
+    }
+
+    /* Ambient Glowing Orbs */
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      pointer-events: none;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -25px) scale(1.12); }
+    }
+
+    /* Grid Overlay */
+    .tech-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+      pointer-events: none;
+    }
+
+    /* Scene Transitions */
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96) translateY(14px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.75s;
+      z-index: 10;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Staggered Element Animations inside Active Scene */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .scene.active .anim-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .delay-1 { transition-delay: 0.15s; }
+    .delay-2 { transition-delay: 0.35s; }
+    .delay-3 { transition-delay: 0.55s; }
+    .delay-4 { transition-delay: 0.75s; }
+    .delay-5 { transition-delay: 0.95s; }
+    .delay-6 { transition-delay: 1.15s; }
+
+    /* Gradient Text */
+    .text-gradient-cyan {
+      background: linear-gradient(135deg, #ffffff 15%, #00f0ff 55%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Glowing Profile Ring */
+    .profile-ring {
+      position: relative;
+      padding: 4px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #00f0ff, #6366f1, #00f0ff);
+      background-size: 200% 200%;
+      animation: gradientSpin 4s linear infinite;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.35);
+    }
+
+    @keyframes gradientSpin {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Progress Bar */
+    #progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 30;
+    }
+
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f0ff, #6366f1);
+      box-shadow: 0 0 12px #00f0ff;
+      transition: width 0.1s linear;
+    }
+
+    /* Control Bar */
+    #control-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #control-bar.hidden-controls {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(20px);
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 60;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive adjustments for 9:16 mode */
+    .ratio-9-16 .scene-1-layout {
+      flex-direction: column !important;
+      text-align: center !important;
+      gap: 1.5rem !important;
+    }
+
+    .ratio-9-16 .scene-1-text {
+      align-items: center !important;
+    }
+
+    .ratio-9-16 .services-grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.75rem !important;
+    }
+
+    .ratio-9-16 .why-grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.75rem !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Copy Notification Toast -->
+  <div id="toast" class="glass-card px-4 py-2 rounded-full text-xs font-medium text-cyan-300 border border-cyan-400/30 shadow-lg">
+    Copied to clipboard!
+  </div>
+
+  <!-- Stage Wrapper -->
+  <div id="stage-wrapper" onclick="handleStageClick()">
+    <div id="video-stage" class="ratio-16-9">
+      
+      <!-- Dynamic Neural Network Canvas -->
+      <canvas id="neural-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+      
+      <!-- Tech Grid & Ambient Glows -->
+      <div class="tech-grid"></div>
+      <div class="ambient-orb w-80 h-80 bg-cyan-500 -top-20 -left-20"></div>
+      <div class="ambient-orb w-96 h-96 bg-indigo-600 -bottom-24 -right-24" style="animation-delay: -4s;"></div>
+
+      <!-- Top Subtle Brand Watermark -->
+      <div class="absolute top-5 left-6 right-6 flex items-center justify-between z-20 opacity-75">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span class="text-xs font-semibold tracking-widest uppercase text-slate-300">Hamza Azam • AI Solutions</span>
+        </div>
+        <div id="scene-indicator" class="text-xs font-mono text-cyan-400/90 bg-slate-900/70 px-2.5 py-1 rounded-full border border-white/10">
+          01 / 05
+        </div>
+      </div>
+
+      <!-- =========================================================
+           SCENE 1: INTRO & HOOK
+      ========================================================== -->
+      <section id="scene-1" class="scene active">
+        <div class="scene-1-layout flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12 max-w-5xl w-full px-4">
+          
+          <!-- Profile Photo Frame -->
+          <div class="anim-item delay-1 flex-shrink-0">
+            <div class="profile-ring w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52">
+              <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 relative">
+                <img 
+                  id="profile-photo"
+                  src="WhatsApp Image 2026-12-12 at 2.15.20 AM.jpg" 
+                  alt="Hamza Azam"
+                  class="w-full h-full object-cover object-top"
+                  onerror="this.style.display='none'; document.getElementById('photo-fallback').style.display='flex';"
+                />
+                <!-- Elegant Fallback Avatar if local image isn't in same folder -->
+                <div id="photo-fallback" class="hidden w-full h-full flex-col items-center justify-center bg-gradient-to-br from-slate-800 to-slate-950 text-cyan-400 p-4 text-center">
+                  <svg class="w-14 h-14 mb-1 opacity-90" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                  <span class="text-xs font-bold tracking-wider uppercase text-white">Hamza Azam</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Headline & Intro -->
+          <div class="scene-1-text flex flex-col items-center md:items-start text-center md:text-left">
+            <div class="anim-item delay-1 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-semibold tracking-wide uppercase mb-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+              </svg>
+              Available for Freelance & Remote Work
+            </div>
+
+            <h1 class="anim-item delay-2 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-gradient-cyan mb-2">
+              AI and Machine Learning Developer
+            </h1>
+
+            <h2 class="anim-item delay-3 text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight mb-3">
+              Hamza Azam
+            </h2>
+
+            <p class="anim-item delay-4 text-sm sm:text-base md:text-lg text-slate-300 max-w-xl leading-relaxed">
+              Building Intelligent AI Systems &amp; Scalable Machine Learning Solutions tailored for modern businesses worldwide.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 2: EDUCATION & CREDENTIALS
+      ========================================================== -->
+      <section id="scene-2" class="scene">
+        <div class="max-w-3xl w-full text-center px-4">
+          <div class="anim-item delay-1 inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-cyan-400 mb-5 shadow-lg shadow-indigo-500/10">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+            </svg>
+          </div>
+
+          <p class="anim-item delay-2 text-xs sm:text-sm font-semibold tracking-widest uppercase text-cyan-400 mb-2">
+            Academic Background &amp; AI Experience
+          </p>
+
+          <h2 class="anim-item delay-3 font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
+            Degree in Artificial Intelligence
+          </h2>
+
+          <div class="anim-item delay-4 glass-card rounded-2xl p-5 sm:p-6 max-w-xl mx-auto border border-cyan-500/25">
+            <div class="flex items-center justify-center gap-3 text-indigo-300 font-semibold text-base sm:text-xl mb-2">
+              <svg class="w-5 h-5 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+              </svg>
+              <span>University of Kotli, Azad Jammu &amp; Kashmir (AJK)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Focused expertise in Artificial Intelligence, Machine Learning Algorithms, Deep Neural Networks, and Computer Vision Systems.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 3: CORE AI CAPABILITIES & SERVICES
+      ========================================================== -->
+      <section id="scene-3" class="scene">
+        <div class="max-w-5xl w-full px-4">
+          <div class="text-center mb-6 sm:mb-8">
+            <p class="anim-item delay-1 text-xs sm:text-sm font-semibold tracking-widest uppercase text-cyan-400 mb-1">
+              AI &amp; ML Services
+            </p>
+            <h2 class="anim-item delay-2 font-display text-2xl sm:text-4xl font-bold text-white">
+              What I Can Build For Your Business
+            </h2>
+          </div>
+
+          <div class="services-grid grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            <!-- Capability 1 -->
+            <div class="anim-item delay-2 glass-card rounded-2xl p-4 sm:p-5 flex items-start gap-4 border-l-4 border-l-cyan-400">
+              <div class="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-400 flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25zm.75-12h9v9h-9v-9z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-base sm:text-lg text-white mb-1">Custom Machine Learning Models</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  High-accuracy predictive models, classification engines, and intelligent decision-making algorithms.
+                </p>
+              </div>
+            </div>
+
+            <!-- Capability 2 -->
+            <div class="anim-item delay-3 glass-card rounded-2xl p-4 sm:p-5 flex items-start gap-4 border-l-4 border-l-indigo-400">
+              <div class="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-400 flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-base sm:text-lg text-white mb-1">Computer Vision Systems</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Object detection, image recognition, visual inspection, and real-time video intelligence.
+                </p>
+              </div>
+            </div>
+
+            <!-- Capability 3 -->
+            <div class="anim-item delay-4 glass-card rounded-2xl p-4 sm:p-5 flex items-start gap-4 border-l-4 border-l-indigo-400">
+              <div class="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-400 flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-base sm:text-lg text-white mb-1">Deep Learning &amp; Neural Networks</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Advanced neural architectures, Natural Language Processing (NLP), and smart AI reasoning systems.
+                </p>
+              </div>
+            </div>
+
+            <!-- Capability 4 -->
+            <div class="anim-item delay-5 glass-card rounded-2xl p-4 sm:p-5 flex items-start gap-4 border-l-4 border-l-cyan-400">
+              <div class="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-400 flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-base sm:text-lg text-white mb-1">Intelligent AI Automation &amp; Web Apps</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  End-to-end AI-powered applications, Python APIs, and smart workflow automation for businesses.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 4: WHY WORK WITH ME / EXPERIENCE HIGHLIGHTS
+      ========================================================== -->
+      <section id="scene-4" class="scene">
+        <div class="max-w-4xl w-full px-4 text-center">
+          <p class="anim-item delay-1 text-xs sm:text-sm font-semibold tracking-widest uppercase text-cyan-400 mb-1">
+            Client-Focused AI Engineering
+          </p>
+          <h2 class="anim-item delay-2 font-display text-2xl sm:text-4xl font-bold text-white mb-6 sm:mb-8">
+            Why Clients Choose Working With Me
+          </h2>
+
+          <div class="why-grid grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-left">
+            <!-- Pillar 1 -->
+            <div class="anim-item delay-2 glass-card rounded-2xl p-5 border-t-2 border-t-cyan-400">
+              <div class="text-cyan-400 font-display font-bold text-2xl mb-2">01.</div>
+              <h3 class="font-bold text-base sm:text-lg text-white mb-1.5">End-to-End AI Delivery</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                From AI model architecture and training to clean API integration and deployment-ready solutions.
+              </p>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="anim-item delay-3 glass-card rounded-2xl p-5 border-t-2 border-t-indigo-400">
+              <div class="text-indigo-400 font-display font-bold text-2xl mb-2">02.</div>
+              <h3 class="font-bold text-base sm:text-lg text-white mb-1.5">Scalable &amp; Clean Architecture</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Well-documented, modular Python &amp; Machine Learning workflows built for high reliability.
+              </p>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="anim-item delay-3 glass-card rounded-2xl p-5 border-t-2 border-t-indigo-400">
+              <div class="text-indigo-400 font-display font-bold text-2xl mb-2">02.</div>
+              <h3 class="font-bold text-base sm:text-lg text-white mb-1.5">Scalable &amp; Clean Architecture</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Well-documented, modular Python &amp; ML workflows built for long-term performance and reliability.
+              </p>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div class="anim-item delay-4 glass-card rounded-2xl p-5 border-t-2 border-t-cyan-400">
+              <div class="text-cyan-400 font-display font-bold text-2xl mb-2">03.</div>
+              <h3 class="font-bold text-base sm:text-lg text-white mb-1.5">Clear Communication</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Transparent milestones, timely delivery, and dedicated support tailored to your business goals.
+              </p>
+            </div>
+          </div>
+
+          <!-- Tech Stack Badges -->
+          <div class="anim-item delay-5 flex flex-wrap items-center justify-center gap-2 mt-6">
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-cyan-300 border border-cyan-500/20">Python</span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-indigo-300 border border-indigo-500/20">PyTorch &amp; TensorFlow</span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-cyan-300 border border-cyan-500/20">Scikit-Learn</span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-indigo-300 border border-indigo-500/20">OpenCV</span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-cyan-300 border border-cyan-500/20">Streamlit &amp; FastAPI</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 5: CALL TO ACTION / CONTACT CARD
+      ========================================================== -->
+      <section id="scene-5" class="scene">
+        <div class="max-w-2xl w-full text-center px-4">
+          <div class="anim-item delay-1 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Open for New AI Projects
+          </div>
+
+          <h2 class="anim-item delay-2 font-display text-3xl sm:text-4xl md:text-5xl font-bold text-gradient-cyan mb-2">
+            Let’s Build Your Next AI Solution
+          </h2>
+
+          <p class="anim-item delay-3 text-base sm:text-lg font-semibold text-white mb-6">
+            Hamza Azam • AI &amp; Machine Learning Developer
+          </p>
+
+          <div class="anim-item delay-4 glass-card rounded-2xl p-5 sm:p-7 space-y-4 border border-cyan-400/30 shadow-2xl">
+            <!-- Email Row -->
+            <div 
+              onclick="copyText('hamzazam719@gmail.com', event)"
+              class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-white/10 cursor-pointer transition group"
+              title="Click to copy email"
+            >
+              <div class="flex items-center gap-3 text-left overflow-hidden">
+                <div class="p-2.5 rounded-lg bg-cyan-500/15 text-cyan-400 flex-shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                  </svg>
+                </div>
+                <div class="truncate">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400">Email</div>
+                  <div class="text-sm sm:text-base font-semibold text-white truncate">hamzazam719@gmail.com</div>
+                </div>
+              </div>
+              <span class="text-xs text-cyan-400 opacity-80 group-hover:opacity-100 px-2.5 py-1 rounded-md bg-cyan-500/10 flex-shrink-0">Copy</span>
+            </div>
+
+            <!-- Phone / WhatsApp Row -->
+            <div 
+              onclick="copyText('+923058750993', event)"
+              class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-white/10 cursor-pointer transition group"
+              title="Click to copy phone number"
+            >
+              <div class="flex items-center gap-3 text-left overflow-hidden">
+                <div class="p-2.5 rounded-lg bg-indigo-500/15 text-indigo-400 flex-shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                  </svg>
+                </div>
+                <div class="truncate">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400">Phone / WhatsApp</div>
+                  <div class="text-sm sm:text-base font-semibold text-white truncate">+92 305 8750993</div>
+                </div>
+              </div>
+              <span class="text-xs text-indigo-300 opacity-80 group-hover:opacity-100 px-2.5 py-1 rounded-md bg-indigo-500/10 flex-shrink-0">Copy</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Video Timeline Progress Bar -->
+      <div id="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Floating Playback & Recording Controls -->
+  <div id="control-bar" class="glass-card px-3 py-2 rounded-full flex items-center gap-2 sm:gap-3 border border-white/15 shadow-2xl">
+    <!-- Play / Pause -->
+    <button id="btn-play-pause" onclick="togglePlay(event)" class="p-2 rounded-full bg-cyan-500 text-slate-950 hover:bg-cyan-400 transition font-bold flex items-center justify-center" title="Play / Pause">
+      <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+      </svg>
+      <svg id="icon-play" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </button>
+
+    <!-- Restart -->
+    <button onclick="restartVideo(event)" class="p-2 rounded-full hover:bg-white/10 text-slate-200 transition" title="Restart from Beginning">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+      </svg>
+    </button>
+
+    <!-- Aspect Ratio Toggle -->
+    <button id="btn-ratio" onclick="toggleRatio(event)" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-cyan-300 transition">
+      16:9 Landscape
+    </button>
+
+    <!-- Upload Custom Photo Button (in case user opens directly in browser preview) -->
+    <label class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 cursor-pointer transition" title="Load your photo if needed">
+      <span>Photo</span>
+      <input type="file" accept="image/*" class="hidden" onchange="loadUserPhoto(event)" />
+    </label>
+
+    <!-- Hide Controls for Clean Screen Recording -->
+    <button onclick="hideControlsForRecording(event)" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition flex items-center gap-1.5" title="Hide toolbar to screen record cleanly">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+      </svg>
+      <span>Record Mode</span>
+    </button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TIMELINE & SCENE CONTROLLER (32 Seconds Total Motion Graphics Loop)
+    // =========================================================================
+    const sceneDurations = [6500, 6000, 7500, 6000, 6500]; // ms per scene (total 32.5s)
+    const totalDuration = sceneDurations.reduce((a, b) => a + b, 0);
+
+    let currentScene = 0;
+    let elapsedTotal = 0;
+    let isPlaying = true;
+    let lastTimestamp = null;
+    let controlsHidden = false;
+    let isVertical = false;
+
+    const scenes = [
+      document.getElementById('scene-1'),
+      document.getElementById('scene-2'),
+      document.getElementById('scene-3'),
+      document.getElementById('scene-4'),
+      document.getElementById('scene-5')
+    ];
+
+    const progressFill = document.getElementById('progress-fill');
+    const sceneIndicator = document.getElementById('scene-indicator');
+    const controlBar = document.getElementById('control-bar');
+
+    function setActiveScene(index) {
+      scenes.forEach((sc, idx) => {
+        if (idx === index) {
+          sc.classList.add('active');
+        } else {
+          sc.classList.remove('active');
+        }
+      });
+      sceneIndicator.textContent = `0${index + 1} / 0${scenes.length}`;
+    }
+
+    function updateTimeline(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        elapsedTotal += delta;
+        if (elapsedTotal >= totalDuration) {
+          elapsedTotal = 0; // Seamless loop
+        }
+
+        // Determine which scene corresponds to elapsedTotal
+        let accumulated = 0;
+        let targetScene = 0;
+        for (let i = 0; i < sceneDurations.length; i++) {
+          accumulated += sceneDurations[i];
+          if (elapsedTotal < accumulated) {
+            targetScene = i;
+            break;
+          }
+        }
+
+        if (targetScene !== currentScene) {
+          currentScene = targetScene;
+          setActiveScene(currentScene);
+        }
+
+        const pct = Math.min(100, (elapsedTotal / totalDuration) * 100);
+        progressFill.style.width = `${pct}%`;
+      }
+
+      requestAnimationFrame(updateTimeline);
+    }
+
+    // =========================================================================
+    // 2. INTERACTIVE CONTROLS (PLAY/PAUSE, RESTART, RATIO, RECORD MODE)
+    // =========================================================================
+    function togglePlay(e) {
+      if (e) e.stopPropagation();
+      isPlaying = !isPlaying;
+      document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
+      document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
+    }
+
+    function restartVideo(e) {
+      if (e) e.stopPropagation();
+      elapsedTotal = 0;
+      currentScene = 0;
+      setActiveScene(0);
+      progressFill.style.width = '0%';
+      if (!isPlaying) togglePlay();
+    }
+
+    function toggleRatio(e) {
+      if (e) e.stopPropagation();
+      isVertical = !isVertical;
+      const stage = document.getElementById('video-stage');
+      const btn = document.getElementById('btn-ratio');
+      if (isVertical) {
+        stage.classList.remove('ratio-16-9');
+        stage.classList.add('ratio-9-16');
+        btn.textContent = '9:16 Vertical';
+      } else {
+        stage.classList.remove('ratio-9-16');
+        stage.classList.add('ratio-16-9');
+        btn.textContent = '16:9 Landscape';
+      }
+      setTimeout(resizeCanvas, 520);
+    }
+
+    function hideControlsForRecording(e) {
+      if (e) e.stopPropagation();
+      controlsHidden = true;
+      controlBar.classList.add('hidden-controls');
+      showToast('Toolbar hidden for clean recording. Click anywhere to restore.');
+    }
+
+    function handleStageClick() {
+      if (controlsHidden) {
+        controlsHidden = false;
+        controlBar.classList.remove('hidden-controls');
+      }
+    }
+
+    function loadUserPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('profile-photo');
+        const fallback = document.getElementById('photo-fallback');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        fallback.style.display = 'none';
+        showToast('Profile photo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function copyText(text, e) {
+      if (e) e.stopPropagation();
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Copied: ${text}`);
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 3. SUBTLE NEURAL NETWORK PARTICLE ANIMATION (CANVAS)
+    // =========================================================================
+    const canvas = document.getElementById('neural-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      const rect = document.getElementById('video-stage').getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      initParticles();
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(55, Math.floor((canvas.width * canvas.height) / 18000));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 1
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(99, 102, 241, ${0.18 * (1 - dist / 130)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      animateParticles();
+      requestAnimationFrame(updateTimeline);
+    };
+  </script>
+</body>
+</html>
